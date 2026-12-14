@@ -143,12 +143,7 @@ function draw(){
 if(spriteCache.body){
   const bw=hs*.92, bh=hs*1.65;
   const anchorX=bw*.23;
-  ctx.save();
-  ctx.translate(px+hs/2,py+hs*.70+bob);
-  ctx.rotate(step*.055);
-  ctx.drawImage(spriteCache.body,-anchorX,0,bw,bh);
-  ctx.restore();
-}
+  
 if(spriteCache.hero){
   ctx.drawImage(spriteCache.hero,px,py);
 } else {
