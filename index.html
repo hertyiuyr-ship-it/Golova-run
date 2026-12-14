@@ -139,19 +139,57 @@ function draw(){
   const phase=performance.now()/115;
   const step=moving && player.onGround ? Math.sin(phase) : 0;
   const bob=moving && player.onGround ? Math.abs(Math.sin(phase*2))*hs*.045 : 0;
-  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(px+hs/2,H-60,hs*.62,6,0,0,Math.PI*2);ctx.fill();
-  if(bodyImg.complete&&bodyImg.naturalWidth){
-    const bw=hs*.92, bh=hs*1.65;
-    const anchorX=bw*.23;
-    ctx.save();
-    ctx.translate(px+hs/2,py+hs*.70+bob);
-    ctx.rotate(step*.055);
-    ctx.drawImage(bodyImg,-anchorX,0,bw,bh);
-    ctx.restore();
+  ctx.fillStyle='#0003';ctx.beginPath();
+if(spriteCache.body){
+  const bw=hs*.92, bh=hs*1.65;
+  const anchorX=bw*.23;
+  ctx.save();
+  ctx.translate(px+hs/2,py+hs*.70+bob);
+  ctx.rotate(step*.055);
+  ctx.drawImage(spriteCache.body,-anchorX,0,bw,bh);
+  ctx.restore();
+}
+if(spriteCache.hero){
+  ctx.drawImage(spriteCache.hero,px,py);
+} else {
+  ctx.roundRect(px,py,hs,hs,24);
+  ctx.fillStyle='#f1c7a6';
+  ctx.fill();
+}
   }
   if(heroImg.complete&&heroImg.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(px+hs/2,py+hs/2,hs*.49,0,Math.PI*2);ctx.clip();ctx.drawImage(heroImg,px,py,hs,hs);ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px+hs/2,py+hs/2,hs*.49,0,Math.PI*2);ctx.stroke()}
   else{roundRect(px,py,hs,hs,24,'#f1c7a6')}
 }
+// Буферный холст для спрайтов
+const spriteCache = {
+  hero: null,
+  body: null,
+  heroSize: 0
+};
+
+function bakeSprite(img, targetW, targetH) {
+  const off = document.createElement('canvas');
+  off.width = Math.ceil(targetW);
+  off.height = Math.ceil(targetH);
+  const octx = off.getContext('2d');
+  octx.imageSmoothingEnabled = false;
+  octx.drawImage(img, 0, 0, off.width, off.height);
+  return off;
+}
+
+// Обновляем кэш при загрузке или смене размера
+function updateSpriteCache(headSize, bodyW, bodyH) {
+  if (heroImg.complete && (!spriteCache.hero || spriteCache.heroSize !== headSize)) {
+    spriteCache.hero = bakeSprite(heroImg, headSize, headSize);
+    spriteCache.heroSize = headSize;
+  }
+  if (heroImg.complete && !spriteCache.body) {
+    spriteCache.body = bakeSprite(bodyImg, bodyW, bodyH);
+  }
+}
+
+heroImg.onload = () => updateSpriteCache(40, 32, 40);
+bodyImg.onload = () => updateSpriteCache(40, 32, 40);
 function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;
   const speed=(2.7+speedLvl*.42)*dt;player.vx=0;if(keys.left){player.vx=-speed;player.face=-1}if(keys.right){player.vx=speed;player.face=1}
   player.x+=player.vx;player.x=Math.max(0,Math.min(W*.42,player.x));
